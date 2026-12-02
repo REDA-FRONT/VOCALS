@@ -1,0 +1,506 @@
+/* =============================================================
+   VOCALIS — assets/css/contact.css
+   Responsibility:
+     - FAQ accordion (.voc-faq*)
+     - Contact / conversion panel with contact cards (.voc-contact*)
+     - Floating contact dock with tooltips (.voc-dock*)
+     - Footer including the oversized watermark wordmark (.voc-footer*)
+   Deliberately does NOT own:
+     - design tokens, reset/buttons/primitives (tokens.css, base.css)
+     - layout primitives (.voc-container, .voc-section, .voc-eyebrow,
+       .voc-grid — layout.css)
+     - header/brand mark styling (.voc-header*, .voc-brand — header.css)
+     - keyframes, animation bindings, reveal, pause, lite-mode
+       (animations.css)
+     - width media queries (responsive.css) and accessibility overrides
+       (accessibility.css)
+   ============================================================= */
+
+/* -----------------------------------------------------------
+   1. FAQ — sticky intro + ruled accordion
+   ----------------------------------------------------------- */
+
+.voc-faq__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(var(--voc-space-6), 6vw, var(--voc-space-9));
+  align-items: start;
+}
+
+.voc-faq__intro {
+  position: sticky;
+  top: calc(var(--voc-header-height) + var(--voc-space-6));
+}
+
+.voc-faq__list {
+  border-top: 1px solid var(--voc-color-border);
+}
+
+.voc-faq__item {
+  border-bottom: 1px solid var(--voc-color-border);
+  transition: background var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-faq__item.is-open {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.06), transparent);
+}
+
+.voc-faq__heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.voc-faq__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--voc-space-5);
+  min-height: var(--voc-touch-min);
+  padding: var(--voc-space-5) 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  color: var(--voc-color-text);
+  font-family: var(--voc-font-display);
+  font-size: var(--voc-text-lg);
+  font-weight: var(--voc-weight-semibold);
+  line-height: var(--voc-leading-snug);
+  transition: color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-faq__trigger:hover {
+  color: var(--voc-color-lavender);
+}
+
+.voc-faq__question {
+  flex: 1 1 auto;
+}
+
+.voc-faq__icon {
+  position: relative;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--voc-color-border-strong);
+  border-radius: 50%;
+  color: var(--voc-color-text-muted);
+  transition:
+    border-color var(--voc-duration-fast) var(--voc-ease-out),
+    color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-faq__icon::before,
+.voc-faq__icon::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: currentColor;
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+  transition: transform var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-faq__icon::before {
+  width: 0.75rem;
+  height: 1.5px;
+}
+
+.voc-faq__icon::after {
+  width: 1.5px;
+  height: 0.75rem;
+}
+
+.voc-faq__trigger:hover .voc-faq__icon {
+  color: var(--voc-color-lavender);
+}
+
+.voc-faq__trigger[aria-expanded="true"] .voc-faq__icon {
+  border-color: var(--voc-color-border-accent);
+  color: var(--voc-color-lavender);
+}
+
+.voc-faq__trigger[aria-expanded="true"] .voc-faq__icon::after {
+  transform: translate(-50%, -50%) scaleY(0);
+}
+
+.voc-faq__panel-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Collapse only when the accordion has been armed by faq.js. Without
+   data-voc-ready="true", every panel is a normal, fully visible block. */
+.voc-faq[data-voc-ready="true"] .voc-faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--voc-duration-base) var(--voc-ease-out),
+    visibility 0s linear var(--voc-duration-base);
+}
+
+.voc-faq[data-voc-ready="true"] .voc-faq__item.is-open .voc-faq__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.voc-faq__answer {
+  margin: 0;
+  padding: 0 var(--voc-space-7) var(--voc-space-5) 0;
+  color: var(--voc-color-text-muted);
+  max-width: 60ch;
+  line-height: var(--voc-leading-relaxed);
+}
+
+/* -----------------------------------------------------------
+   2. Contact — atmospheric conversion panel
+   ----------------------------------------------------------- */
+
+.voc-contact__panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--voc-radius-xl);
+  border: 1px solid var(--voc-color-border-strong);
+  padding: clamp(var(--voc-space-6), 6vw, var(--voc-space-9));
+  background:
+    radial-gradient(60rem 30rem at 85% 0%, var(--voc-glow-violet), transparent 60%),
+    radial-gradient(40rem 24rem at 0% 100%, var(--voc-glow-pink), transparent 60%),
+    var(--voc-color-bg-1);
+  display: grid;
+  gap: clamp(var(--voc-space-6), 5vw, var(--voc-space-8));
+}
+
+.voc-contact__rings {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.voc-contact__ring {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-radius: 50%;
+  border: 1px solid var(--voc-color-border);
+  transform: translate(50%, -50%);
+}
+
+.voc-contact__ring--1 {
+  width: 22rem;
+  height: 22rem;
+}
+
+.voc-contact__ring--2 {
+  width: 36rem;
+  height: 36rem;
+  border-style: dashed;
+}
+
+.voc-contact__ring--3 {
+  width: 50rem;
+  height: 50rem;
+}
+
+.voc-contact__content {
+  max-width: 60ch;
+}
+
+.voc-contact__title {
+  margin: var(--voc-space-4) 0 0;
+  font-family: var(--voc-font-display);
+  color: var(--voc-color-text);
+  font-size: var(--voc-text-4xl);
+  line-height: var(--voc-leading-tight);
+  letter-spacing: var(--voc-tracking-tight);
+  text-transform: uppercase;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.voc-contact__lead {
+  margin: var(--voc-space-4) 0 0;
+  color: var(--voc-color-text-muted);
+  font-size: var(--voc-text-lg);
+  line-height: var(--voc-leading-relaxed);
+  max-width: 46ch;
+}
+
+.voc-contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--voc-space-3);
+  margin-top: var(--voc-space-6);
+}
+
+.voc-contact__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--voc-space-4);
+}
+
+.voc-contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--voc-space-2);
+  padding: var(--voc-space-5);
+  border-radius: var(--voc-radius-lg);
+  border: 1px solid var(--voc-color-border);
+  background: var(--voc-glass-bg);
+  -webkit-backdrop-filter: blur(var(--voc-blur-glass));
+  backdrop-filter: blur(var(--voc-blur-glass));
+}
+
+.voc-contact-card__label {
+  margin: 0;
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  font-weight: var(--voc-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--voc-tracking-eyebrow);
+  color: var(--voc-color-text-subtle);
+}
+
+.voc-contact-card__value {
+  margin: 0;
+  font-family: var(--voc-font-display);
+  font-size: var(--voc-text-xl);
+  font-weight: var(--voc-weight-semibold);
+  letter-spacing: var(--voc-tracking-snug);
+  color: var(--voc-color-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.voc-contact-card__hint {
+  margin: 0;
+  font-size: var(--voc-text-sm);
+  color: var(--voc-color-text-muted);
+  line-height: var(--voc-leading-normal);
+}
+
+.voc-contact-card__link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--voc-touch-min);
+  margin-top: var(--voc-space-2);
+  font-weight: var(--voc-weight-semibold);
+  color: var(--voc-color-lavender);
+  border-bottom: 1px solid currentColor;
+  transition: color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-contact-card__link:hover,
+.voc-contact-card__link:focus-visible {
+  color: var(--voc-color-text);
+}
+
+.voc-contact-card__status {
+  margin: 0;
+  font-size: var(--voc-text-sm);
+  color: var(--voc-color-warm);
+  line-height: var(--voc-leading-normal);
+}
+
+.voc-contact-card[data-voc-email-state="unconfigured"] .voc-contact-card__link {
+  color: var(--voc-color-text-subtle);
+  border-bottom-style: dashed;
+  cursor: not-allowed;
+}
+
+.voc-contact-card[data-voc-email-state="configured"] .voc-contact-card__status {
+  display: none;
+}
+
+/* -----------------------------------------------------------
+   3. Floating contact dock
+   ----------------------------------------------------------- */
+
+.voc-dock {
+  position: fixed;
+  right: max(var(--voc-space-4), var(--voc-safe-right));
+  bottom: max(var(--voc-space-4), var(--voc-safe-bottom));
+  z-index: var(--voc-z-dock);
+}
+
+.voc-dock__list {
+  list-style: none;
+  margin: 0;
+  padding: var(--voc-space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--voc-space-1);
+  border-radius: var(--voc-radius-pill);
+  background: var(--voc-glass-bg);
+  border: 1px solid var(--voc-glass-border);
+  -webkit-backdrop-filter: blur(var(--voc-blur-glass));
+  backdrop-filter: blur(var(--voc-blur-glass));
+  box-shadow: var(--voc-shadow-md);
+}
+
+.voc-dock__li[hidden] {
+  display: none;
+}
+
+.voc-dock__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--voc-touch-min);
+  height: var(--voc-touch-min);
+  border-radius: 50%;
+  color: var(--voc-color-text-muted);
+  transition:
+    background var(--voc-duration-fast) var(--voc-ease-out),
+    color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-dock__item:hover,
+.voc-dock__item:focus-visible {
+  background: var(--voc-gradient-accent-soft);
+  color: var(--voc-color-text);
+}
+
+.voc-dock__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.voc-dock__label {
+  position: absolute;
+  right: calc(100% + var(--voc-space-3));
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0.35em 0.75em;
+  border-radius: var(--voc-radius-sm);
+  background: var(--voc-color-bg-3);
+  border: 1px solid var(--voc-color-border-strong);
+  font-family: var(--voc-font-sans);
+  font-size: var(--voc-text-xs);
+  color: var(--voc-color-text);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-dock__item:hover .voc-dock__label,
+.voc-dock__item:focus-visible .voc-dock__label {
+  opacity: 1;
+}
+
+/* -----------------------------------------------------------
+   4. Footer
+   ----------------------------------------------------------- */
+
+.voc-footer {
+  position: relative;
+  overflow: hidden;
+  padding-top: var(--voc-space-9);
+  border-top: 1px solid var(--voc-color-border);
+  background: linear-gradient(180deg, transparent, var(--voc-color-bg-1));
+}
+
+.voc-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--voc-gradient-line);
+  pointer-events: none;
+}
+
+.voc-footer__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--voc-space-7);
+}
+
+.voc-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--voc-space-4);
+}
+
+.voc-footer__brandlink {
+  align-self: flex-start;
+}
+
+.voc-footer__description {
+  margin: 0;
+  max-width: 42ch;
+  color: var(--voc-color-text-muted);
+  font-size: var(--voc-text-sm);
+  line-height: var(--voc-leading-relaxed);
+}
+
+.voc-footer__heading {
+  margin: 0 0 var(--voc-space-3);
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  font-weight: var(--voc-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--voc-tracking-eyebrow);
+  color: var(--voc-color-text-subtle);
+}
+
+.voc-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--voc-space-1);
+}
+
+.voc-footer__link {
+  display: inline-flex;
+  min-height: var(--voc-touch-min);
+  align-items: center;
+  color: var(--voc-color-text-muted);
+  transition: color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-footer__link:hover,
+.voc-footer__link:focus-visible {
+  color: var(--voc-color-text);
+}
+
+.voc-footer__bottom {
+  margin-top: var(--voc-space-8);
+  padding-block: var(--voc-space-5);
+  padding-bottom: calc(var(--voc-space-5) + 4rem + var(--voc-safe-bottom));
+  border-top: 1px solid var(--voc-color-border);
+  font-size: var(--voc-text-sm);
+  color: var(--voc-color-text-subtle);
+}
+
+.voc-footer__legal {
+  margin: 0;
+}
+
+.voc-footer__watermark {
+  position: relative;
+  margin-top: calc(var(--voc-space-5) * -1);
+  padding-bottom: var(--voc-space-4);
+  text-align: center;
+  font-family: var(--voc-font-display);
+  font-weight: var(--voc-weight-bold);
+  font-size: clamp(3rem, 15.5vw, 16rem);
+  line-height: 0.8;
+  letter-spacing: var(--voc-tracking-wide);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(207, 198, 255, 0.16), transparent 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

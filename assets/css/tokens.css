@@ -1,0 +1,137 @@
+/*
+  assets/css/tokens.css
+  VOCALIS — design tokens only; no selectors other than :root.
+  All other files consume these values via var(--voc-…).
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --voc-color-bg-0: #08080D;
+  --voc-color-bg-1: #101019;
+  --voc-color-bg-2: #171722;
+  --voc-color-bg-3: #20202E;
+
+  /* Text (all pass WCAG AA on bg-0 / bg-1 / bg-2) */
+  --voc-color-text: #F3F2FA;
+  --voc-color-text-muted: #A6A6BC;
+  --voc-color-text-subtle: #8A8AA2;
+  --voc-color-text-on-light: #08080D;
+
+  /* Accents */
+  --voc-color-violet: #8B5CF6;
+  --voc-color-violet-soft: #A78BFA;
+  --voc-color-pink: #FF3DA5;
+  --voc-color-lavender: #CFC6FF;
+  --voc-color-warm: #FFC59E;      /* sparing highlight only */
+  --voc-color-live: #5EEAA8;      /* status dots only */
+
+  /* Lines & focus */
+  --voc-color-border: rgba(255, 255, 255, 0.08);
+  --voc-color-border-strong: rgba(255, 255, 255, 0.16);
+  --voc-color-border-accent: rgba(167, 139, 250, 0.45);
+  --voc-color-focus: #CFC6FF;
+
+  /* Glows (used as soft radial fills or single restrained shadows) */
+  --voc-glow-violet: rgba(139, 92, 246, 0.35);
+  --voc-glow-pink: rgba(255, 61, 165, 0.22);
+  --voc-glow-warm: rgba(255, 197, 158, 0.12);
+
+  /* Gradients */
+  --voc-gradient-accent: linear-gradient(135deg, var(--voc-color-violet) 0%, var(--voc-color-pink) 100%);
+  --voc-gradient-accent-soft: linear-gradient(135deg, rgba(139, 92, 246, 0.20), rgba(255, 61, 165, 0.10));
+  --voc-gradient-surface: linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012));
+  --voc-gradient-text: linear-gradient(100deg, #FFFFFF 8%, var(--voc-color-lavender) 52%, #FF8CC8 100%);
+  --voc-gradient-line: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.55), transparent);
+
+  /* Glass (animations.css overrides these in lite performance mode) */
+  --voc-glass-bg: rgba(16, 16, 25, 0.72);
+  --voc-glass-border: rgba(255, 255, 255, 0.10);
+  --voc-blur-glass: 14px;
+
+  /* Typography: system stacks only, no remote fonts */
+  --voc-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --voc-font-display: "Avenir Next", "Segoe UI Variable Display", "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --voc-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --voc-text-xs: 0.75rem;
+  --voc-text-sm: 0.875rem;
+  --voc-text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --voc-text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --voc-text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --voc-text-2xl: clamp(1.625rem, 1.3rem + 1.4vw, 2.375rem);
+  --voc-text-3xl: clamp(1.875rem, 1.45rem + 2.2vw, 3.25rem);
+  --voc-text-4xl: clamp(2rem, 1.4rem + 3vw, 4rem);
+  --voc-text-display: clamp(1.6rem, 0.9rem + 4.2vw, 4.5rem);  /* hero H1 only; sized so "CONVERSATIONS." fits at 320px */
+
+  --voc-weight-regular: 400;
+  --voc-weight-medium: 500;
+  --voc-weight-semibold: 600;
+  --voc-weight-bold: 700;
+
+  --voc-leading-tight: 1.05;
+  --voc-leading-snug: 1.2;
+  --voc-leading-normal: 1.5;
+  --voc-leading-relaxed: 1.7;
+
+  --voc-tracking-tight: -0.03em;
+  --voc-tracking-snug: -0.015em;
+  --voc-tracking-normal: 0;
+  --voc-tracking-wide: 0.04em;
+  --voc-tracking-eyebrow: 0.16em;
+
+  /* Spacing */
+  --voc-space-1: 0.25rem;
+  --voc-space-2: 0.5rem;
+  --voc-space-3: 0.75rem;
+  --voc-space-4: 1rem;
+  --voc-space-5: 1.5rem;
+  --voc-space-6: 2rem;
+  --voc-space-7: 3rem;
+  --voc-space-8: 4rem;
+  --voc-space-9: 6rem;
+  --voc-space-10: 8rem;
+  --voc-section-pad-y: clamp(4.5rem, 9vw, 8.5rem);
+  --voc-gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  /* Radii */
+  --voc-radius-xs: 6px;
+  --voc-radius-sm: 10px;
+  --voc-radius-md: 16px;
+  --voc-radius-lg: 24px;
+  --voc-radius-xl: 32px;
+  --voc-radius-pill: 999px;
+
+  /* Shadows (keep few and restrained) */
+  --voc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --voc-shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --voc-shadow-lg: 0 32px 80px -24px rgba(0, 0, 0, 0.7);
+  --voc-shadow-glow: 0 0 0 1px var(--voc-color-border-accent), 0 18px 48px -16px var(--voc-glow-violet);
+
+  /* Motion */
+  --voc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --voc-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --voc-duration-fast: 160ms;
+  --voc-duration-base: 320ms;
+  --voc-duration-slow: 720ms;
+  --voc-reveal-distance: 24px;
+
+  /* Layers */
+  --voc-z-base: 1;
+  --voc-z-raised: 10;
+  --voc-z-dock: 40;
+  --voc-z-header: 50;
+  --voc-z-menu: 60;
+  --voc-z-skip: 100;
+
+  /* Layout & safe-area */
+  --voc-container-max: 1240px;
+  --voc-container-narrow: 880px;
+  --voc-header-height: 4.5rem;
+  --voc-touch-min: 44px;
+  --voc-safe-top: env(safe-area-inset-top, 0px);
+  --voc-safe-right: env(safe-area-inset-right, 0px);
+  --voc-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --voc-safe-left: env(safe-area-inset-left, 0px);
+}

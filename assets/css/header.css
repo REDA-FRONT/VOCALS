@@ -1,0 +1,281 @@
+/* ==========================================================================
+   VOCALIS — assets/css/header.css
+   Responsibility: header shell, wordmark, desktop navigation, header CTA,
+   mobile menu toggle visuals, menu-open scroll lock, and the visual state
+   treatment that responsive.css applies to the mobile navigation panel.
+
+   Deliberately does NOT own:
+   - width-based media queries (responsive.css)
+   - keyframes or animation bindings (animations.css)
+   - button system, focus primitives, status dots, visually-hidden utilities
+     (base.css)
+   - containers, sections, eyebrows (layout.css)
+   - page-scroll behaviour, nav logic, state toggling (navigation.js)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Header shell
+   The header element itself must never carry backdrop-filter, filter,
+   transform, perspective, contain, or will-change: transform. The glass
+   treatment lives on ::before so the fixed mobile panel is not captured by a
+   transformed/filtered containing block after scrolling.
+   -------------------------------------------------------------------------- */
+.voc-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: var(--voc-z-header);
+  isolation: isolate;
+  padding-top: var(--voc-safe-top);
+  background: transparent;
+  color: var(--voc-color-text);
+}
+
+.voc-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--voc-glass-bg);
+  border-bottom: 1px solid var(--voc-color-border);
+  opacity: 0;
+  transition: opacity var(--voc-duration-base) var(--voc-ease-out);
+  -webkit-backdrop-filter: blur(var(--voc-blur-glass)) saturate(140%);
+  backdrop-filter: blur(var(--voc-blur-glass)) saturate(140%);
+}
+
+.voc-header[data-scrolled="true"]::before {
+  opacity: 1;
+}
+
+.voc-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--voc-space-5);
+  min-height: var(--voc-header-height);
+}
+
+/* --------------------------------------------------------------------------
+   2. Brand / wordmark
+   Re-used by the footer; header.css owns the brand component.
+   -------------------------------------------------------------------------- */
+.voc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--voc-space-3);
+  flex-shrink: 0;
+  color: var(--voc-color-text);
+  font-family: var(--voc-font-display);
+  font-size: var(--voc-text-lg);
+  font-weight: var(--voc-weight-bold);
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.voc-brand__mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 1.75rem;
+  height: 1.75rem;
+  transform: scale(1);
+  transition: transform var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-brand:hover .voc-brand__mark,
+.voc-brand:focus-visible .voc-brand__mark {
+  transform: scale(1.06);
+}
+
+.voc-brand__name {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.voc-brand:focus-visible {
+  outline-offset: var(--voc-space-1);
+}
+
+/* --------------------------------------------------------------------------
+   3. Desktop navigation
+   No-JS fallback: the nav remains a normal visible row; the toggle is hidden
+   until navigation.js marks the header ready and responsive.css shows it.
+   -------------------------------------------------------------------------- */
+.voc-nav {
+  /* Local panel look, consumed by responsive.css for the mobile panel. */
+  --voc-nav-panel-bg: var(--voc-glass-bg);
+  --voc-nav-panel-border: var(--voc-glass-border);
+  --voc-nav-panel-shadow: var(--voc-shadow-lg);
+  --voc-nav-panel-radius: var(--voc-radius-lg);
+  --voc-nav-panel-padding: var(--voc-space-5);
+
+  display: flex;
+  align-items: center;
+  gap: var(--voc-space-5);
+  margin-left: auto;
+  transition:
+    opacity var(--voc-duration-base) var(--voc-ease-out),
+    transform var(--voc-duration-base) var(--voc-ease-out),
+    visibility 0s linear var(--voc-duration-base);
+}
+
+.voc-nav[data-open="true"] {
+  transition-delay: 0s;
+}
+
+.voc-nav__list {
+  display: flex;
+  align-items: center;
+  gap: var(--voc-space-1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.voc-nav__item {
+  display: flex;
+}
+
+.voc-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--voc-touch-min);
+  padding: 0 var(--voc-space-3);
+  border-radius: var(--voc-radius-pill);
+  color: var(--voc-color-text-muted);
+  font-size: var(--voc-text-sm);
+  font-weight: var(--voc-weight-medium);
+  line-height: var(--voc-leading-snug);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-nav__link::after {
+  content: "";
+  position: absolute;
+  left: var(--voc-space-3);
+  right: var(--voc-space-3);
+  bottom: 0.35rem;
+  height: 2px;
+  border-radius: var(--voc-radius-pill);
+  background: var(--voc-gradient-accent);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-nav__link:hover {
+  color: var(--voc-color-text);
+}
+
+.voc-nav__link:focus-visible {
+  color: var(--voc-color-text);
+  outline-offset: var(--voc-space-1);
+}
+
+.voc-nav__link.is-active,
+.voc-nav__link[aria-current="location"] {
+  color: var(--voc-color-text);
+}
+
+.voc-nav__link.is-active::after,
+.voc-nav__link[aria-current="location"]::after {
+  transform: scaleX(1);
+}
+
+.voc-header__cta {
+  flex-shrink: 0;
+  margin-left: var(--voc-space-3);
+}
+
+/* --------------------------------------------------------------------------
+   4. Mobile menu toggle
+   Hidden by default (desktop and no-JS). responsive.css shows it only when
+   navigation.js sets [data-voc-nav-ready="true"] and the viewport is ≤1023.98px.
+   -------------------------------------------------------------------------- */
+.voc-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: var(--voc-touch-min);
+  min-height: var(--voc-touch-min);
+  padding: 0;
+  border: 1px solid var(--voc-color-border-strong);
+  border-radius: var(--voc-radius-pill);
+  background: var(--voc-glass-bg);
+  color: var(--voc-color-text);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    border-color var(--voc-duration-fast) var(--voc-ease-out),
+    background-color var(--voc-duration-fast) var(--voc-ease-out),
+    color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-menu-toggle:hover {
+  border-color: var(--voc-color-border-accent);
+  color: var(--voc-color-text);
+}
+
+.voc-menu-toggle:focus-visible {
+  outline-offset: var(--voc-space-1);
+}
+
+.voc-menu-toggle[aria-expanded="true"] {
+  border-color: var(--voc-color-border-accent);
+  color: var(--voc-color-lavender);
+}
+
+.voc-menu-toggle__bars {
+  position: relative;
+  display: block;
+  width: 1.125rem;
+  height: 0.75rem;
+  pointer-events: none;
+}
+
+.voc-menu-toggle__bars span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: var(--voc-radius-pill);
+  background: currentColor;
+  transform-origin: center;
+  transition: transform var(--voc-duration-fast) var(--voc-ease-in-out);
+}
+
+.voc-menu-toggle__bars span:first-child {
+  top: 0;
+}
+
+.voc-menu-toggle__bars span:last-child {
+  bottom: 0;
+}
+
+.voc-menu-toggle[aria-expanded="true"] .voc-menu-toggle__bars span:first-child {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.voc-menu-toggle[aria-expanded="true"] .voc-menu-toggle__bars span:last-child {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   5. Menu-open scroll lock
+   -------------------------------------------------------------------------- */
+html.voc-menu-open {
+  overflow: hidden;
+}
+
+html.voc-menu-open body {
+  overflow: hidden;
+}

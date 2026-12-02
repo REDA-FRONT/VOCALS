@@ -1,0 +1,151 @@
+/* ==========================================================================
+   assets/css/layout.css
+   VOCALIS — shared structural primitives.
+
+   Responsibility:
+   - Containers and narrow container
+   - Main content wrapper
+   - Section rhythm, hairline separators and alternate section surface
+   - Shared section header typography
+   - Eyebrow label
+   - Generic grid and its --2 / --3 modifiers
+
+   Deliberately does NOT own:
+   - Tokens, reset/baseline typography, buttons or shared primitives (base.css)
+   - Header, hero, features, process, contact, footer or dock components
+   - Keyframes, animation bindings or reveal system (animations.css)
+   - Width-based media queries (responsive.css)
+   - Accessibility preference overrides (accessibility.css)
+   ========================================================================== */
+
+/* ==========================================================================
+   Containers
+   ========================================================================== */
+
+.voc-container {
+  width: 100%;
+  max-width: var(--voc-container-max);
+  margin-inline: auto;
+  padding-left: max(var(--voc-gutter), var(--voc-safe-left));
+  padding-right: max(var(--voc-gutter), var(--voc-safe-right));
+}
+
+.voc-container--narrow {
+  max-width: var(--voc-container-narrow);
+}
+
+/* ==========================================================================
+   Main wrapper
+   ========================================================================== */
+
+.voc-main {
+  display: block;
+  position: relative;
+  overflow-x: clip;
+}
+
+/* ==========================================================================
+   Sections
+   ========================================================================== */
+
+.voc-section {
+  position: relative;
+  padding-block: var(--voc-section-pad-y);
+}
+
+.voc-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(calc(100% - var(--voc-gutter) - var(--voc-gutter)), var(--voc-container-max));
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--voc-gradient-line);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.voc-section--alt {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    var(--voc-color-bg-1) 20%,
+    var(--voc-color-bg-1) 80%,
+    transparent
+  );
+}
+
+/* ==========================================================================
+   Eyebrow label
+   ========================================================================== */
+
+.voc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--voc-space-3);
+  margin: 0;
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  font-weight: var(--voc-weight-semibold);
+  line-height: var(--voc-leading-snug);
+  letter-spacing: var(--voc-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--voc-color-violet-soft);
+}
+
+.voc-eyebrow::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--voc-gradient-line);
+}
+
+/* ==========================================================================
+   Shared section header typography
+   ========================================================================== */
+
+.voc-section__header {
+  max-width: 46rem;
+  margin-bottom: clamp(var(--voc-space-6), 5vw, var(--voc-space-8));
+}
+
+.voc-section__title {
+  max-width: 22ch;
+  margin-top: var(--voc-space-4);
+  margin-bottom: 0;
+  font-family: var(--voc-font-display);
+  font-size: var(--voc-text-3xl);
+  font-weight: var(--voc-weight-semibold);
+  line-height: var(--voc-leading-tight);
+  letter-spacing: var(--voc-tracking-tight);
+  text-wrap: balance;
+}
+
+.voc-section__lead {
+  max-width: 56ch;
+  margin-top: var(--voc-space-4);
+  margin-bottom: 0;
+  font-size: var(--voc-text-lg);
+  line-height: var(--voc-leading-relaxed);
+  color: var(--voc-color-text-muted);
+}
+
+/* ==========================================================================
+   Generic grid
+   ========================================================================== */
+
+.voc-grid {
+  display: grid;
+  gap: var(--voc-grid-gap, var(--voc-space-5));
+  grid-template-columns: repeat(var(--voc-grid-cols, 3), minmax(0, 1fr));
+}
+
+.voc-grid--2 {
+  --voc-grid-cols: 2;
+}
+
+.voc-grid--3 {
+  --voc-grid-cols: 3;
+}

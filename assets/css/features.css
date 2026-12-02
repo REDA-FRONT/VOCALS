@@ -1,0 +1,369 @@
+/* ==========================================================================
+   assets/css/features.css — VOCALIS
+   Path: assets/css/features.css
+
+   Responsibility:
+     - Platform section  : .voc-platform*, .voc-note*, .voc-capability*
+     - Features section  : .voc-features*, .voc-feature-card*
+       (asymmetric 12-column zig-zag with pointer-spotlight enhancement)
+
+   Deliberately does NOT own:
+     - design tokens (:root)                                  → tokens.css
+     - reset, headings/paragraph baselines, .voc-btn family   → base.css
+     - .voc-container, .voc-section, .voc-section__header,
+       .voc-section__title, .voc-section__lead, .voc-eyebrow,
+       .voc-grid                                              → layout.css
+     - any @keyframes or `animation` bindings, the reveal
+       system, pause/lite-mode rules                          → animations.css
+     - any width @media queries                                → responsive.css
+     - reduced motion, forced colours, contrast, hover-none    → accessibility.css
+
+   Contracts relied on:
+     - features.js sets `--voc-spot-x` / `--voc-spot-y` (px) on
+       [data-voc-feature] and toggles `.is-spotlit`.
+     - features.js sets `data-voc-ready="true"` on .voc-features__grid.
+       All spotlight styling degrades gracefully without it (fallbacks).
+   ========================================================================== */
+
+/* ==========================================================================
+   1. PLATFORM — editorial split (asymmetric 5 / 6)
+   ========================================================================== */
+
+.voc-platform__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(var(--voc-space-6), 6vw, var(--voc-space-9));
+  align-items: start;
+}
+
+/* Sticky editorial column on wide screens (responsive.css un-sticks it). */
+.voc-platform__intro {
+  position: sticky;
+  top: calc(var(--voc-header-height) + var(--voc-space-6));
+  align-self: start;
+}
+
+/* --- Editorial body copy ------------------------------------------------ */
+
+.voc-platform__copy {
+  margin-top: var(--voc-space-5);
+}
+
+.voc-platform__copy p {
+  max-width: 52ch;
+  color: var(--voc-color-text-muted);
+}
+
+.voc-platform__copy p + p {
+  margin-top: var(--voc-space-4);
+}
+
+/* --- Concept note (the single sparing use of the warm highlight) -------- */
+
+.voc-note {
+  position: relative;
+  margin-top: var(--voc-space-6);
+  padding: var(--voc-space-4) var(--voc-space-5);
+  padding-left: calc(var(--voc-space-5) + 3px);
+  border: 1px solid var(--voc-color-border);
+  border-radius: var(--voc-radius-md);
+  background: var(--voc-gradient-surface);
+  overflow: hidden;
+}
+
+/* 3px left accent bar in the warm tone. */
+.voc-note::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  background: var(--voc-color-warm);
+  opacity: 0.9;
+}
+
+.voc-note__label {
+  display: block;
+  margin-bottom: var(--voc-space-2);
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  font-weight: var(--voc-weight-medium);
+  line-height: var(--voc-leading-normal);
+  letter-spacing: var(--voc-tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--voc-color-warm);
+}
+
+.voc-note__text {
+  max-width: 46ch;
+  font-size: var(--voc-text-sm);
+  line-height: var(--voc-leading-relaxed);
+  color: var(--voc-color-text-muted);
+}
+
+/* --- Numbered capability list (ruled rows) ------------------------------ */
+
+.voc-capability-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--voc-color-border);
+}
+
+.voc-capability {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--voc-space-5);
+  padding-block: var(--voc-space-5);
+  border-bottom: 1px solid var(--voc-color-border);
+  transition: border-color var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-capability__index {
+  min-width: 2.5rem;
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--voc-leading-normal);
+  letter-spacing: var(--voc-tracking-wide);
+  color: var(--voc-color-text-subtle);
+  transition: color var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-capability__body {
+  transition: transform var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-capability__title {
+  margin: 0;
+  font-size: var(--voc-text-xl);
+  line-height: var(--voc-leading-snug);
+  letter-spacing: var(--voc-tracking-snug);
+}
+
+.voc-capability__text {
+  margin: var(--voc-space-2) 0 0;
+  max-width: 46ch;
+  color: var(--voc-color-text-muted);
+}
+
+/* Row hover / focus parity — state is carried by border + colour + shift. */
+.voc-capability:hover,
+.voc-capability:focus-within {
+  border-bottom-color: var(--voc-color-border-accent);
+}
+
+.voc-capability:hover .voc-capability__index,
+.voc-capability:focus-within .voc-capability__index {
+  color: var(--voc-color-violet-soft);
+}
+
+.voc-capability:hover .voc-capability__body,
+.voc-capability:focus-within .voc-capability__body {
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   2. FEATURES — asymmetric 12-column zig-zag
+   ========================================================================== */
+
+.voc-features__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--voc-space-5);
+  margin-top: clamp(var(--voc-space-6), 5vw, var(--voc-space-8));
+}
+
+/* Zig-zag rhythm: 7 / 5 · 5 / 7 · 7 / 5 */
+.voc-feature-card:nth-child(1) {
+  grid-column: span 7;
+}
+
+.voc-feature-card:nth-child(2) {
+  grid-column: span 5;
+}
+
+.voc-feature-card:nth-child(3) {
+  grid-column: span 5;
+}
+
+.voc-feature-card:nth-child(4) {
+  grid-column: span 7;
+}
+
+.voc-feature-card:nth-child(5) {
+  grid-column: span 7;
+}
+
+.voc-feature-card:nth-child(6) {
+  grid-column: span 5;
+}
+
+/* --- Card shell --------------------------------------------------------- */
+
+.voc-feature-card {
+  /* Component-local: RGB triple driving the corner motif colour. */
+  --voc-feature-motif: 139, 92, 246;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--voc-space-4);
+  min-height: 16rem;
+  padding: clamp(var(--voc-space-5), 3vw, var(--voc-space-7));
+  border: 1px solid var(--voc-color-border);
+  border-radius: var(--voc-radius-lg);
+  background: var(--voc-gradient-surface), var(--voc-color-bg-1);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    border-color var(--voc-duration-base) var(--voc-ease-out),
+    transform var(--voc-duration-base) var(--voc-ease-out),
+    box-shadow var(--voc-duration-base) var(--voc-ease-out);
+}
+
+/* --- Pointer spotlight (features.js drives --voc-spot-x / --voc-spot-y) - */
+
+.voc-feature-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    22rem circle at var(--voc-spot-x, 50%) var(--voc-spot-y, 0%),
+    var(--voc-glow-violet),
+    transparent 60%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-feature-card:hover::before,
+.voc-feature-card:focus-within::before,
+.voc-feature-card.is-spotlit::before {
+  opacity: 1;
+}
+
+/* --- Decorative corner motif (concentric arcs, faint) ------------------- */
+
+.voc-feature-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -3.5rem;
+  bottom: -3.5rem;
+  width: 14rem;
+  height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    transparent 0 3.4rem,
+    rgba(var(--voc-feature-motif), 0.14) 3.4rem 3.46rem,
+    transparent 3.46rem 5.1rem,
+    rgba(var(--voc-feature-motif), 0.09) 5.1rem 5.16rem,
+    transparent 5.16rem 6.8rem
+  );
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Large cards (1, 4, 5) carry a slightly stronger motif. */
+.voc-feature-card:nth-child(1)::after,
+.voc-feature-card:nth-child(4)::after,
+.voc-feature-card:nth-child(5)::after {
+  opacity: 1;
+}
+
+/* Per-card motif colour variation (violet · pink · lavender). */
+.voc-feature-card:nth-child(2) {
+  --voc-feature-motif: 255, 61, 165;
+}
+
+.voc-feature-card:nth-child(3) {
+  --voc-feature-motif: 207, 198, 255;
+}
+
+.voc-feature-card:nth-child(4) {
+  --voc-feature-motif: 255, 61, 165;
+}
+
+.voc-feature-card:nth-child(5) {
+  --voc-feature-motif: 139, 92, 246;
+}
+
+.voc-feature-card:nth-child(6) {
+  --voc-feature-motif: 207, 198, 255;
+}
+
+/* --- Card content ------------------------------------------------------- */
+
+.voc-feature-card__index {
+  position: absolute;
+  top: var(--voc-space-5);
+  right: var(--voc-space-5);
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--voc-leading-normal);
+  letter-spacing: var(--voc-tracking-wide);
+  color: var(--voc-color-text-subtle);
+  transition: color var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-feature-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--voc-color-border-accent);
+  border-radius: var(--voc-radius-md);
+  background: var(--voc-gradient-accent-soft);
+  color: var(--voc-color-lavender);
+  transition:
+    color var(--voc-duration-base) var(--voc-ease-out),
+    box-shadow var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-feature-card__icon svg {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Pushes title + text to the bottom of tall cards for intentional alignment. */
+.voc-feature-card__title {
+  margin: 0;
+  margin-top: auto;
+  font-size: var(--voc-text-xl);
+  line-height: var(--voc-leading-snug);
+  letter-spacing: var(--voc-tracking-snug);
+}
+
+.voc-feature-card__text {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--voc-color-text-muted);
+}
+
+/* --- Card hover / focus parity ----------------------------------------- */
+
+.voc-feature-card:hover,
+.voc-feature-card:focus-within {
+  border-color: var(--voc-color-border-accent);
+  transform: translateY(-3px);
+  box-shadow: var(--voc-shadow-md);
+}
+
+.voc-feature-card:hover .voc-feature-card__index,
+.voc-feature-card:focus-within .voc-feature-card__index {
+  color: var(--voc-color-violet-soft);
+}
+
+.voc-feature-card:hover .voc-feature-card__icon,
+.voc-feature-card:focus-within .voc-feature-card__icon {
+  color: var(--voc-color-text);
+  box-shadow: var(--voc-shadow-glow);
+}

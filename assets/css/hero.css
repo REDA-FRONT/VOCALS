@@ -1,0 +1,420 @@
+/* ==========================================================================
+   assets/css/hero.css — VOCALIS
+   --------------------------------------------------------------------------
+   Responsibility:
+     Hero shell layout, content typography (eyebrow/title/lead/actions/meta),
+     atmospheric background (grid lines + aurora + bottom fade), and the
+     static signal-orb composition (glow, rings, tick arc, orb + core,
+     waveform bars, floating glass panels, decorative tag).
+   Deliberately does NOT own:
+     · keyframes / animation bindings      → animations.css
+     · progressive reveal system            → animations.css
+     · width-based @media overrides         → responsive.css
+     · reduced-motion / forced-colours      → accessibility.css
+     · shared design tokens                 → tokens.css
+     · base primitives (.voc-btn, .voc-status-dot, .voc-visually-hidden)
+                                            → base.css
+     · .voc-container / .voc-section        → layout.css
+     · header / nav                         → header.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1 · HERO SHELL & LAYOUT
+   -------------------------------------------------------------------------- */
+
+.voc-hero {
+  position: relative;
+  min-height: min(100svh, 64rem);
+  display: flex;
+  align-items: center;
+  padding-block:
+    calc(var(--voc-header-height) + var(--voc-safe-top) + var(--voc-space-7))
+    var(--voc-space-9);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Asymmetric split — text column slightly wider than the visual column. */
+.voc-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(var(--voc-space-6), 5vw, var(--voc-space-9));
+  align-items: center;
+}
+
+.voc-hero__content {
+  position: relative;
+  z-index: var(--voc-z-base);
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2 · BACKGROUND (grid lines + aurora + bottom fade)
+   -------------------------------------------------------------------------- */
+
+.voc-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Hairline engineering-grid, masked to a soft elliptical window. */
+.voc-hero__lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.045) 0 1px,
+      transparent 1px 72px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.045) 0 1px,
+      transparent 1px 72px
+    );
+  opacity: 0.7;
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 0%, transparent 70%);
+}
+
+/* Warm/violet atmospheric field — soft radial fills only, no blur filter. */
+.voc-hero__aurora {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 72% 38%, var(--voc-glow-violet) 0%, transparent 55%),
+    radial-gradient(circle at 88% 68%, var(--voc-glow-pink) 0%, transparent 52%),
+    radial-gradient(circle at 14% 88%, var(--voc-glow-warm) 0%, transparent 48%);
+  opacity: 0.9;
+}
+
+/* Bottom edge fade so the hero dissolves into the page background. */
+.voc-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, var(--voc-color-bg-0));
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* --------------------------------------------------------------------------
+   3 · HERO CONTENT (eyebrow, title, lead, actions, meta)
+   -------------------------------------------------------------------------- */
+
+.voc-hero__title {
+  font-family: var(--voc-font-display);
+  font-size: var(--voc-text-display);
+  font-weight: var(--voc-weight-bold);
+  line-height: var(--voc-leading-tight);
+  letter-spacing: var(--voc-tracking-tight);
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: none;
+  color: var(--voc-color-text);
+  margin: var(--voc-space-4) 0 0;
+  max-width: 18ch;
+}
+
+.voc-hero__lead {
+  font-size: var(--voc-text-lg);
+  line-height: var(--voc-leading-relaxed);
+  color: var(--voc-color-text-muted);
+  max-width: 50ch;
+  margin: var(--voc-space-5) 0 0;
+}
+
+.voc-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--voc-space-3);
+  margin-top: var(--voc-space-6);
+}
+
+.voc-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--voc-space-2) var(--voc-space-5);
+  list-style: none;
+  padding: 0;
+  margin: var(--voc-space-7) 0 0;
+}
+
+.voc-hero__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--voc-space-2);
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  letter-spacing: var(--voc-tracking-wide);
+  text-transform: uppercase;
+  color: var(--voc-color-text-subtle);
+  line-height: var(--voc-leading-snug);
+}
+
+.voc-hero__meta-item::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--voc-gradient-accent);
+}
+
+/* --------------------------------------------------------------------------
+   4 · HERO VISUAL — host for the signal composition
+   -------------------------------------------------------------------------- */
+
+.voc-hero__visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  /* Pointer parallax inputs — updated by hero.js on this element.
+     Descendants read them via inheritance with a `0` fallback. */
+  --voc-pointer-x: 0;
+  --voc-pointer-y: 0;
+}
+
+.voc-signal {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* --------------------------------------------------------------------------
+   5 · SIGNAL — glow
+   -------------------------------------------------------------------------- */
+
+.voc-signal__glow {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 45% 40%, var(--voc-glow-violet) 0%, transparent 58%),
+    radial-gradient(circle at 68% 62%, var(--voc-glow-pink) 0%, transparent 52%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   6 · SIGNAL — concentric rings
+   -------------------------------------------------------------------------- */
+
+.voc-signal__ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Solid inner ring + a small gradient "satellite" node so rotation reads. */
+.voc-signal__ring--1 {
+  inset: 14%;
+  border: 1px solid var(--voc-color-border-strong);
+}
+
+.voc-signal__ring--1::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--voc-gradient-accent);
+  box-shadow: 0 0 10px var(--voc-glow-violet);
+  transform: translate(-50%, -50%);
+}
+
+/* Dashed mid ring — low-alpha accent tone. */
+.voc-signal__ring--2 {
+  inset: 2%;
+  border: 1px dashed rgba(167, 139, 250, 0.28);
+}
+
+/* Dotted outer ring — even softer. */
+.voc-signal__ring--3 {
+  inset: -10%;
+  border: 1px dotted rgba(167, 139, 250, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   7 · SIGNAL — tick-mark arc (inline SVG, strokes with currentColor)
+   -------------------------------------------------------------------------- */
+
+.voc-signal__arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--voc-color-violet-soft);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   8 · SIGNAL — luminous orb + inner core
+   -------------------------------------------------------------------------- */
+
+.voc-signal__orb {
+  position: absolute;
+  inset: 31%; /* ~38% of the signal square */
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      rgba(255, 255, 255, 0.95) 0%,
+      var(--voc-color-lavender) 12%,
+      var(--voc-color-violet-soft) 38%,
+      var(--voc-color-violet) 72%,
+      #4A2089 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 8px 24px rgba(255, 255, 255, 0.15),
+    0 0 80px var(--voc-glow-violet);
+}
+
+.voc-signal__core {
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #FFFFFF 0%,
+    var(--voc-color-lavender) 45%,
+    rgba(207, 198, 255, 0.4) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   9 · SIGNAL — waveform bars (29 in HTML; static base here)
+   -------------------------------------------------------------------------- */
+
+.voc-signal__bars {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 35%;
+  height: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+/* Static base — animations.css animates the SAME `transform: scaleY()` so
+   the no-motion fallback (below) is visually identical to frame 0 of the loop. */
+.voc-signal__bar {
+  flex: 0 0 auto;
+  width: clamp(2px, 0.55%, 5px);
+  height: 100%;
+  border-radius: var(--voc-radius-pill);
+  background: var(--voc-gradient-accent);
+  transform: scaleY(var(--voc-h, 0.4));
+  transform-origin: center;
+  opacity: 0.95;
+}
+
+/* --------------------------------------------------------------------------
+   10 · SIGNAL — floating glass status panels
+   --------------------------------------------------------------------------
+   Panels use the individual `translate` property for pointer parallax so the
+   `transform` property stays free for the `voc-float` animation owned by
+   animations.css. Panels therefore compose cleanly: translate (parallax) ∘
+   transform (float).
+   -------------------------------------------------------------------------- */
+
+.voc-signal__panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: var(--voc-space-1);
+  min-width: 10rem;
+  padding: var(--voc-space-3) var(--voc-space-4);
+  border-radius: var(--voc-radius-md);
+  background: var(--voc-glass-bg);
+  border: 1px solid var(--voc-glass-border);
+  backdrop-filter: blur(var(--voc-blur-glass));
+  -webkit-backdrop-filter: blur(var(--voc-blur-glass));
+  box-shadow: var(--voc-shadow-md);
+  transition: translate var(--voc-duration-base) var(--voc-ease-out);
+}
+
+.voc-signal__panel--a {
+  top: 6%;
+  left: 14%;
+  --voc-depth: 14;
+  translate:
+    calc(var(--voc-pointer-x, 0) * var(--voc-depth) * 1px)
+    calc(var(--voc-pointer-y, 0) * var(--voc-depth) * 1px);
+}
+
+.voc-signal__panel--b {
+  top: 46%;
+  right: -2%;
+  --voc-depth: 22;
+  translate:
+    calc(var(--voc-pointer-x, 0) * var(--voc-depth) * 1px)
+    calc(var(--voc-pointer-y, 0) * var(--voc-depth) * 1px);
+}
+
+.voc-signal__panel--c {
+  top: 76%;
+  left: 8%;
+  --voc-depth: 18;
+  translate:
+    calc(var(--voc-pointer-x, 0) * var(--voc-depth) * 1px)
+    calc(var(--voc-pointer-y, 0) * var(--voc-depth) * 1px);
+}
+
+.voc-signal__panel-label {
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  letter-spacing: var(--voc-tracking-wide);
+  text-transform: uppercase;
+  color: var(--voc-color-text-subtle);
+  line-height: var(--voc-leading-snug);
+}
+
+.voc-signal__panel-value {
+  display: flex;
+  align-items: center;
+  gap: var(--voc-space-2);
+  font-size: var(--voc-text-sm);
+  font-weight: var(--voc-weight-semibold);
+  color: var(--voc-color-text);
+  line-height: var(--voc-leading-snug);
+}
+
+/* --------------------------------------------------------------------------
+   11 · SIGNAL — decorative "Illustrative concept" tag
+   -------------------------------------------------------------------------- */
+
+.voc-signal__tag {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: var(--voc-space-1) var(--voc-space-3);
+  border-radius: var(--voc-radius-pill);
+  border: 1px solid var(--voc-glass-border);
+  background: var(--voc-glass-bg);
+  backdrop-filter: blur(var(--voc-blur-glass));
+  -webkit-backdrop-filter: blur(var(--voc-blur-glass));
+  font-family: var(--voc-font-mono);
+  font-size: var(--voc-text-xs);
+  letter-spacing: var(--voc-tracking-wide);
+  text-transform: uppercase;
+  color: var(--voc-color-text-subtle);
+  white-space: nowrap;
+  pointer-events: none;
+}

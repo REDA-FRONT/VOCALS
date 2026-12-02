@@ -1,0 +1,352 @@
+/*
+  assets/css/responsive.css
+  Responsibility: every width-based media query for VOCALIS — mobile navigation panel,
+  grid collapses, hero stacking, spacing/typography adjustments, dock/footer adaptations,
+  and large-screen refinements.
+  Does NOT own: tokens, component visuals, keyframes/animations, reveal system,
+  accessibility preference queries, or base/component layout definitions.
+*/
+
+/* ==========================================================================
+   ≤1279.98px — laptop / small desktop refinements
+   ========================================================================== */
+@media (max-width: 1279.98px) {
+  .voc-hero__grid {
+    gap: var(--voc-space-6);
+  }
+
+  .voc-feature-card {
+    padding: var(--voc-space-5);
+  }
+
+  .voc-nav__link {
+    padding: var(--voc-space-2) var(--voc-space-3);
+  }
+}
+
+/* ==========================================================================
+   ≤1023.98px — tablet landscape and below:
+   mobile navigation panel, hero stacking, two-column collapses
+   ========================================================================== */
+@media (max-width: 1023.98px) {
+  /* Mobile navigation — only after navigation.js marks the header ready */
+  .voc-header[data-voc-nav-ready="true"] .voc-menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+    position: relative;
+    z-index: calc(var(--voc-z-menu) + 1);
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-brand {
+    position: relative;
+    z-index: calc(var(--voc-z-menu) + 1);
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-nav {
+    position: fixed;
+    inset: 0;
+    z-index: var(--voc-z-menu);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: var(--voc-space-6);
+    padding:
+      calc(var(--voc-header-height) + var(--voc-safe-top) + var(--voc-space-5))
+      max(var(--voc-gutter), var(--voc-safe-right))
+      calc(var(--voc-space-6) + var(--voc-safe-bottom))
+      max(var(--voc-gutter), var(--voc-safe-left));
+    background:
+      radial-gradient(circle at 50% 0%, var(--voc-glow-violet), transparent 58%),
+      var(--voc-color-bg-0);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    overflow-y: auto;
+    margin-left: 0;
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-nav[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-nav__item {
+    width: 100%;
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-nav__link {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: calc(var(--voc-touch-min) + var(--voc-space-3));
+    padding: var(--voc-space-3) 0;
+    border-bottom: 1px solid var(--voc-color-border);
+    font-family: var(--voc-font-display);
+    font-size: var(--voc-text-2xl);
+    letter-spacing: var(--voc-tracking-snug);
+  }
+
+  .voc-header[data-voc-nav-ready="true"] .voc-header__cta {
+    width: 100%;
+    justify-content: center;
+    min-height: calc(var(--voc-touch-min) + var(--voc-space-2));
+    padding: var(--voc-space-3) var(--voc-space-5);
+    font-size: var(--voc-text-base);
+  }
+
+  /* Without JavaScript the nav remains a normal, wrapping row beneath the brand */
+  .voc-header:not([data-voc-nav-ready="true"]) .voc-header__inner {
+    flex-wrap: wrap;
+  }
+
+  .voc-header:not([data-voc-nav-ready="true"]) .voc-nav {
+    width: 100%;
+    margin-left: 0;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  /* Hero stacking */
+  .voc-hero {
+    min-height: auto;
+  }
+
+  .voc-hero__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .voc-hero__content {
+    max-width: none;
+  }
+
+  .voc-hero__title {
+    max-width: none;
+  }
+
+  .voc-signal {
+    width: min(100%, 28rem);
+    margin-inline: auto;
+  }
+
+  /* Two-column collapses */
+  .voc-platform__grid,
+  .voc-process__layout,
+  .voc-faq__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .voc-platform__intro,
+  .voc-console,
+  .voc-faq__intro {
+    position: static;
+    top: auto;
+  }
+
+  /* Features zig-zag becomes an even two-column grid */
+  .voc-features__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--voc-space-4);
+  }
+
+  .voc-feature-card {
+    grid-column: auto;
+  }
+
+  .voc-grid {
+    --voc-grid-cols: 2;
+  }
+
+  .voc-usecase:nth-child(3n + 2) {
+    margin-top: 0;
+  }
+
+  /* Footer becomes two columns with the brand spanning both */
+  .voc-footer__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .voc-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   ≤767.98px — tablet portrait / large phone
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  .voc-hero__lead {
+    font-size: var(--voc-text-base);
+  }
+
+  .voc-signal__panel {
+    max-width: calc(100% - var(--voc-space-4));
+    padding: var(--voc-space-2) var(--voc-space-3);
+    font-size: var(--voc-text-xs);
+  }
+
+  .voc-signal__panel-label,
+  .voc-signal__panel-value {
+    font-size: var(--voc-text-xs);
+  }
+
+  .voc-signal__panel--a {
+    left: var(--voc-space-2);
+    right: auto;
+    top: 16%;
+  }
+
+  .voc-signal__panel--b {
+    right: var(--voc-space-2);
+    left: auto;
+    top: 42%;
+  }
+
+  .voc-signal__panel--c {
+    left: var(--voc-space-2);
+    right: auto;
+    bottom: 16%;
+    top: auto;
+  }
+
+  .voc-hero__actions .voc-btn {
+    flex: 1 1 100%;
+  }
+
+  .voc-contact__options {
+    grid-template-columns: 1fr;
+  }
+
+  .voc-contact__actions .voc-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   ≤559.98px — phone
+   ========================================================================== */
+@media (max-width: 559.98px) {
+  .voc-features__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .voc-grid {
+    --voc-grid-cols: 1;
+  }
+
+  .voc-steps {
+    gap: var(--voc-space-4);
+  }
+
+  .voc-step__number {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--voc-text-sm);
+  }
+
+  .voc-console__frame {
+    padding: var(--voc-space-4);
+  }
+
+  .voc-console__chips {
+    flex-wrap: wrap;
+    gap: var(--voc-space-2);
+  }
+
+  .voc-faq__trigger {
+    padding: var(--voc-space-4) 0;
+    font-size: var(--voc-text-base);
+  }
+
+  .voc-faq__answer {
+    padding-right: 0;
+  }
+
+  .voc-footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .voc-footer__brand {
+    grid-column: auto;
+  }
+
+  .voc-dock {
+    right: max(var(--voc-space-3), var(--voc-safe-right));
+    bottom: max(var(--voc-space-3), var(--voc-safe-bottom));
+  }
+
+  .voc-dock__label {
+    display: none;
+  }
+
+  .voc-hero__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--voc-space-2);
+  }
+
+  .voc-contact__panel {
+    padding: var(--voc-space-5);
+  }
+
+  .voc-footer__watermark {
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
+/* ==========================================================================
+   ≤379.98px — small phone (320–375px)
+   ========================================================================== */
+@media (max-width: 379.98px) {
+  .voc-container {
+    padding-left: max(1.125rem, var(--voc-safe-left));
+    padding-right: max(1.125rem, var(--voc-safe-right));
+  }
+
+  .voc-hero__actions .voc-btn {
+    width: 100%;
+  }
+
+  .voc-signal__panel--c {
+    display: none;
+  }
+
+  .voc-signal__panel--b {
+    max-width: calc(100% - var(--voc-space-4));
+  }
+
+  .voc-contact-card__value {
+    overflow-wrap: anywhere;
+  }
+
+  .voc-console__frame {
+    min-width: 0;
+  }
+
+  .voc-footer__watermark {
+    max-width: 100%;
+    overflow: hidden;
+  }
+}
+
+/* ==========================================================================
+   ≥1600px — large desktop refinements (1920px target)
+   ========================================================================== */
+@media (min-width: 1600px) {
+  .voc-container {
+    max-width: min(1400px, calc(100% - var(--voc-gutter) - var(--voc-gutter)));
+  }
+
+  .voc-signal {
+    width: min(100%, 34rem);
+  }
+}

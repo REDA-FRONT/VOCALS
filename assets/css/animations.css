@@ -1,0 +1,354 @@
+/* ==========================================================================
+   assets/css/animations.css
+   VOCALIS — animations layer.
+
+   Responsibility:
+     - all @keyframes rules (11 total);
+     - all animation bindings (signal orb, rings, bars, panels, wave,
+       status dot, contact rings, reveal system);
+     - progressive reveal system (keyframe-based, armed only when
+       `html.voc-motion-ready` is present);
+     - pausing of decorative motion when off-screen or the tab is hidden;
+     - lite performance mode (no continuous animation, no glass blur).
+
+   Does NOT own:
+     - static base styles for the components listed below (hero.css,
+       process.css, contact.css, base.css own those);
+     - component hover/focus transitions;
+     - width media queries (responsive.css);
+     - prefers-reduced-motion / forced-colours / prefers-contrast
+       overrides (accessibility.css);
+     - tokens (tokens.css), though it overrides the two glass tokens
+       under `html[data-voc-performance="lite"]` as required by spec.
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. KEYFRAMES — PROGRESSIVE REVEAL (one-shot)
+   Fill mode used by bindings below is `backwards` (never `both` /
+   `forwards`) so that after the animation ends the element returns to its
+   normal styles and component hover transforms keep working.
+   -------------------------------------------------------------------------- */
+@keyframes voc-reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--voc-reveal-distance));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes voc-reveal-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes voc-reveal-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes voc-reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   2. KEYFRAMES — CONTINUOUS DECORATIVE MOTION
+   All animate only `transform` and `opacity`.
+   -------------------------------------------------------------------------- */
+@keyframes voc-orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes voc-ring-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes voc-ring-rotate-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes voc-bar-pulse {
+  0%,
+  100% {
+    transform: scaleY(calc(var(--voc-h) * 0.35));
+  }
+  50% {
+    transform: scaleY(var(--voc-h));
+  }
+}
+
+@keyframes voc-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes voc-glow-drift {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes voc-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   3. SIGNAL ORB — HERO CONTINUOUS BINDINGS
+   Static base styles (position, sizing, gradients) live in hero.css.
+   -------------------------------------------------------------------------- */
+.voc-signal__orb {
+  animation: voc-orb-breathe 7s var(--voc-ease-in-out) infinite;
+  transform-origin: center;
+}
+
+.voc-signal__glow {
+  animation: voc-glow-drift 11s var(--voc-ease-in-out) infinite alternate;
+}
+
+.voc-signal__ring {
+  will-change: transform;
+}
+
+.voc-signal__ring--1 {
+  animation: voc-ring-rotate 48s linear infinite;
+}
+
+.voc-signal__ring--2 {
+  animation: voc-ring-rotate-reverse 72s linear infinite;
+}
+
+.voc-signal__ring--3 {
+  animation: voc-ring-rotate 110s linear infinite;
+}
+
+.voc-signal__bar {
+  animation: voc-bar-pulse 1.8s var(--voc-ease-in-out) infinite;
+  animation-delay: calc(var(--voc-i) * -85ms);
+  transform-origin: center;
+}
+
+.voc-signal__panel {
+  will-change: transform;
+}
+
+.voc-signal__panel--a {
+  animation: voc-float 8s var(--voc-ease-in-out) infinite alternate;
+}
+
+.voc-signal__panel--b {
+  animation: voc-float 10s var(--voc-ease-in-out) infinite alternate;
+}
+
+.voc-signal__panel--c {
+  animation: voc-float 9s var(--voc-ease-in-out) infinite alternate;
+}
+
+
+/* --------------------------------------------------------------------------
+   4. VOICE CONSOLE WAVE — DEFAULT AND PHASE-VARIANT BINDINGS
+   `data-voc-phase` is set by process.js on `[data-voc-console]` (.voc-console).
+   -------------------------------------------------------------------------- */
+.voc-wave__bar {
+  animation: voc-bar-pulse 1.5s var(--voc-ease-in-out) infinite;
+  animation-delay: calc(var(--voc-i) * -70ms);
+  transform-origin: center;
+}
+
+.voc-console[data-voc-phase="listening"] .voc-wave__bar {
+  animation-duration: 1.5s;
+}
+
+.voc-console[data-voc-phase="understanding"] .voc-wave__bar {
+  animation-duration: 2.2s;
+}
+
+.voc-console[data-voc-phase="responding"] .voc-wave__bar {
+  animation-duration: 1s;
+}
+
+.voc-console[data-voc-phase="next-step"] .voc-wave__bar {
+  animation-duration: 2.8s;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. STATUS DOTS — LIVE PULSE
+   The pseudo-element base (position, size, colour) lives in base.css.
+   -------------------------------------------------------------------------- */
+.voc-status-dot--live::after {
+  animation: voc-dot-pulse 2.2s var(--voc-ease-out) infinite;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. CONTACT RINGS — SLOW ROTATION
+   Concentric rings behind the contact panel (contact.css owns the static
+   composition).
+   -------------------------------------------------------------------------- */
+.voc-contact__ring--1 {
+  animation: voc-ring-rotate 90s linear infinite;
+}
+
+.voc-contact__ring--2 {
+  animation: voc-ring-rotate-reverse 120s linear infinite;
+}
+
+.voc-contact__ring--3 {
+  animation: voc-ring-rotate 150s linear infinite;
+}
+
+
+/* --------------------------------------------------------------------------
+   7. PROGRESSIVE REVEAL SYSTEM
+   Content is hidden ONLY when the reveal system is armed. Without
+   `html.voc-motion-ready` nothing is hidden — no-JS and failure states
+   remain fully visible.
+   -------------------------------------------------------------------------- */
+html.voc-motion-ready [data-voc-reveal]:not(.is-visible) {
+  opacity: 0;
+}
+
+html.voc-motion-ready [data-voc-reveal="up"].is-visible {
+  animation: voc-reveal-up var(--voc-duration-slow) var(--voc-ease-out) backwards;
+}
+
+html.voc-motion-ready [data-voc-reveal="left"].is-visible {
+  animation: voc-reveal-left var(--voc-duration-slow) var(--voc-ease-out) backwards;
+}
+
+html.voc-motion-ready [data-voc-reveal="scale"].is-visible {
+  animation: voc-reveal-scale var(--voc-duration-slow) var(--voc-ease-out) backwards;
+}
+
+html.voc-motion-ready [data-voc-reveal="fade"].is-visible {
+  animation: voc-reveal-fade var(--voc-duration-slow) var(--voc-ease-out) backwards;
+}
+
+/* Stagger delays: data-voc-delay="1".."6" → 70ms × n */
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="1"].is-visible {
+  animation-delay: calc(1 * 70ms);
+}
+
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="2"].is-visible {
+  animation-delay: calc(2 * 70ms);
+}
+
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="3"].is-visible {
+  animation-delay: calc(3 * 70ms);
+}
+
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="4"].is-visible {
+  animation-delay: calc(4 * 70ms);
+}
+
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="5"].is-visible {
+  animation-delay: calc(5 * 70ms);
+}
+
+html.voc-motion-ready [data-voc-reveal][data-voc-delay="6"].is-visible {
+  animation-delay: calc(6 * 70ms);
+}
+
+
+/* --------------------------------------------------------------------------
+   8. PAUSING — OFF-SCREEN BLOCKS AND HIDDEN TABS
+   Keeps CPU cost near zero when decorative animations are not visible.
+   Applies to the pausing hosts and every animated descendant
+   (including pseudo-elements).
+   -------------------------------------------------------------------------- */
+[data-voc-paused="true"],
+[data-voc-paused="true"] *,
+[data-voc-paused="true"] *::before,
+[data-voc-paused="true"] *::after,
+html[data-voc-tab-hidden="true"] *,
+html[data-voc-tab-hidden="true"] *::before,
+html[data-voc-tab-hidden="true"] *::after {
+  animation-play-state: paused;
+}
+
+
+/* --------------------------------------------------------------------------
+   9. LITE PERFORMANCE MODE
+   Removes glass blur and all continuous animation on capable-limited
+   devices. The reveal system is intentionally NOT disabled here — it is
+   one-shot, cheap, and required for content to appear.
+   -------------------------------------------------------------------------- */
+html[data-voc-performance="lite"] {
+  --voc-blur-glass: 0px;
+  --voc-glass-bg: rgba(16, 16, 25, 0.94);
+}
+
+html[data-voc-performance="lite"] .voc-signal__orb,
+html[data-voc-performance="lite"] .voc-signal__glow,
+html[data-voc-performance="lite"] .voc-signal__ring--1,
+html[data-voc-performance="lite"] .voc-signal__ring--2,
+html[data-voc-performance="lite"] .voc-signal__ring--3,
+html[data-voc-performance="lite"] .voc-signal__bar,
+html[data-voc-performance="lite"] .voc-signal__panel--a,
+html[data-voc-performance="lite"] .voc-signal__panel--b,
+html[data-voc-performance="lite"] .voc-signal__panel--c,
+html[data-voc-performance="lite"] .voc-wave__bar,
+html[data-voc-performance="lite"] .voc-status-dot--live::after,
+html[data-voc-performance="lite"] .voc-contact__ring--1,
+html[data-voc-performance="lite"] .voc-contact__ring--2,
+html[data-voc-performance="lite"] .voc-contact__ring--3 {
+  animation: none;
+}
+
+/* Once the continuous animations are off, drop will-change hints. */
+html[data-voc-performance="lite"] .voc-signal__ring,
+html[data-voc-performance="lite"] .voc-signal__panel {
+  will-change: auto;
+}

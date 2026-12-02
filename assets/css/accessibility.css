@@ -1,0 +1,272 @@
+/**
+ * VOCALIS — accessibility.css
+ *
+ * Responsibility:
+ *   Accessibility-specific overrides, loaded LAST so these rules win.
+ *
+ * Owns:
+ *   - Skip link
+ *   - Prefers-reduced-motion overrides
+ *   - Forced-colours overrides
+ *   - Prefers-contrast overrides
+ *   - Prefers-reduced-transparency overrides
+ *   - Hover:none adjustments
+ *
+ * Deliberately does NOT own:
+ *   - Base element styles (base.css)
+ *   - Component visuals (header / hero / features / process / contact)
+ *   - Keyframes or animation bindings (animations.css)
+ *   - Width-based media queries (responsive.css)
+ *
+ * Only preference / feature media queries live here.
+ */
+
+/* =========================================================================
+   Skip link
+   ========================================================================= */
+
+.voc-skip-link {
+  position: fixed;
+  top: calc(var(--voc-space-3) + var(--voc-safe-top));
+  left: calc(var(--voc-space-3) + var(--voc-safe-left));
+  z-index: var(--voc-z-skip);
+  display: inline-block;
+  padding: 0.75em 1.25em;
+  border-radius: var(--voc-radius-pill);
+  background: var(--voc-color-text);
+  color: var(--voc-color-text-on-light);
+  font-family: var(--voc-font-sans);
+  font-size: var(--voc-text-sm);
+  font-weight: var(--voc-weight-semibold);
+  line-height: var(--voc-leading-snug);
+  letter-spacing: var(--voc-tracking-normal);
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translateY(-200%);
+  transition: transform var(--voc-duration-fast) var(--voc-ease-out);
+}
+
+.voc-skip-link:focus,
+.voc-skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--voc-color-focus);
+  outline-offset: 3px;
+}
+
+/* =========================================================================
+   Focus handling inside clipped surfaces
+   ========================================================================= */
+
+.voc-faq__trigger:focus-visible {
+  outline-offset: -3px;
+}
+
+/* =========================================================================
+   Reduced motion
+   ========================================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-voc-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .voc-btn:hover,
+  .voc-btn:focus-visible,
+  .voc-feature-card:hover,
+  .voc-usecase:hover,
+  .voc-contact-card:hover,
+  .voc-dock__item:hover {
+    transform: none !important;
+  }
+
+  .voc-signal__panel,
+  .voc-signal__panel--a,
+  .voc-signal__panel--b,
+  .voc-signal__panel--c {
+    transform: none !important;
+  }
+}
+
+/* =========================================================================
+   Forced colours
+   ========================================================================= */
+
+@media (forced-colors: active) {
+  .voc-btn,
+  .voc-feature-card,
+  .voc-usecase,
+  .voc-contact-card,
+  .voc-dock__list,
+  .voc-console__frame,
+  .voc-faq__trigger,
+  .voc-signal__panel,
+  .voc-note {
+    border: 1px solid CanvasText;
+  }
+
+  .voc-btn--primary {
+    background: ButtonText;
+    color: ButtonFace;
+    border: 1px solid ButtonText;
+  }
+
+  .voc-btn--primary:hover,
+  .voc-btn--primary:focus-visible {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .voc-btn--secondary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+
+  .voc-btn--secondary:hover,
+  .voc-btn--secondary:focus-visible {
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .voc-gradient-text,
+  .voc-footer__watermark {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: CanvasText;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .voc-hero__aurora,
+  .voc-hero__lines,
+  .voc-contact__rings,
+  .voc-signal__glow {
+    display: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .voc-nav__link.is-active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .voc-faq__item.is-open .voc-faq__trigger {
+    border-left: 3px solid Highlight;
+  }
+
+  .voc-skip-link {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+
+  .voc-status-dot--live {
+    background: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .voc-header::before {
+    background: Canvas;
+    border-bottom: 1px solid CanvasText;
+  }
+}
+
+/* =========================================================================
+   Increased contrast
+   ========================================================================= */
+
+@media (prefers-contrast: more) {
+  .voc-feature-card,
+  .voc-usecase,
+  .voc-contact-card,
+  .voc-contact__panel,
+  .voc-console__frame,
+  .voc-dock,
+  .voc-note,
+  .voc-faq__item {
+    border-color: var(--voc-color-border-strong);
+  }
+
+  .voc-section__lead,
+  .voc-hero__lead,
+  .voc-hero__meta-item,
+  .voc-feature-card__text,
+  .voc-usecase__text,
+  .voc-capability__text,
+  .voc-step__text,
+  .voc-faq__answer,
+  .voc-contact__lead,
+  .voc-contact-card__hint,
+  .voc-contact-card__status,
+  .voc-footer__description,
+  .voc-footer__legal,
+  .voc-console__caption {
+    color: var(--voc-color-text);
+  }
+
+  .voc-eyebrow {
+    color: var(--voc-color-text);
+  }
+
+  .voc-header::before,
+  .voc-dock,
+  .voc-contact-card,
+  .voc-signal__panel,
+  .voc-console__frame {
+    background: var(--voc-color-bg-2);
+  }
+}
+
+/* =========================================================================
+   Reduced transparency (progressive; harmless if unsupported)
+   ========================================================================= */
+
+@media (prefers-reduced-transparency: reduce) {
+  .voc-header::before,
+  .voc-dock,
+  .voc-signal__panel,
+  .voc-contact-card,
+  .voc-console__frame {
+    background: var(--voc-color-bg-1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* =========================================================================
+   Hover-less environments (touch)
+   ========================================================================= */
+
+@media (hover: none) {
+  .voc-dock__label {
+    display: none;
+  }
+
+  .voc-btn:hover,
+  .voc-feature-card:hover,
+  .voc-usecase:hover,
+  .voc-contact-card:hover,
+  .voc-dock__item:hover {
+    transform: none;
+  }
+}
